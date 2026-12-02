@@ -12,11 +12,12 @@ main{max-width:600px;margin:auto;padding:24px 20px 36px}.masthead{display:flex;a
 @media(min-width:650px){main{padding-top:30px}header{padding:20px 0 25px}.card{padding:25px}.illustration{width:270px;height:150px}}
 @media(max-width:370px){main{padding:18px 12px 28px}.card{padding:17px}.row{grid-template-columns:1fr;gap:0}.tiny-label{font-size:.6rem}.stat{padding:10px}.stat .small{font-size:.69rem}.cup-scene{transform:scale(.85);transform-origin:right center;margin-left:-10px}.percent{font-size:.66rem}.entry{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.sync-actions{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.sync-actions .shortcut{margin:0}.sync-card .save-status{justify-content:flex-start;line-height:1.6;align-items:baseline}.sync-card .save-status:before{flex-shrink:0;align-self:center}.check-label{display:flex;align-items:center;gap:9px;font-size:.77rem;margin:14px 0 8px}.check-label input{width:19px;min-width:19px;min-height:19px;height:19px;accent-color:var(--green)}.setup-list{padding-left:20px;font-size:.8rem;color:var(--muted)}.setup-list li{margin:9px 0}.setup-list strong{color:var(--ink)}.sync-card a{color:var(--green)}button:disabled,input:disabled{opacity:.55;cursor:not-allowed}.save-status{overflow-wrap:anywhere}.tiny-label{text-align:right}
 </style>
 </head>
 <body>
 <main>
-  <div class="masthead"><div class="brand"><span aria-hidden="true">☕</span>barks &amp; brews</div><div class="tiny-label">one little dream</div></div>
+  <div class="masthead"><div class="brand"><span aria-hidden="true">☕</span>barks &amp; brews</div><div class="tiny-label" id="sync-mode">On this phone only</div></div>
   <header>
     <svg class="illustration" viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A sleepy dog curled up beside a heart-shaped coffee cup">
       <ellipse cx="140" cy="143" rx="116" ry="8" fill="#EDE4D7"/>
@@ -67,24 +68,201 @@ main{max-width:600px;margin:auto;padding:24px 20px 36px}.masthead{display:flex;a
     <ul class="entries" id="entries"></ul>
     <div class="empty" id="empty"><span class="empty-icon" aria-hidden="true">🌱</span><strong>Every coffee dream starts somewhere.</strong><p>Your first contribution will appear here.</p></div>
   </section>
+
+  <section class="card sync-card" aria-labelledby="sync-heading">
+    <h2 id="sync-heading"><span class="card-icon" aria-hidden="true">⇄</span>One pot. Both of us.</h2>
+    <p class="small" id="sync-description" style="margin:10px 0">Connect both phones to the same private data repository.</p>
+    <div class="sync-actions"><button class="shortcut" id="sync-now" type="button" hidden>Sync now</button><button class="quiet" id="backup" type="button">Download backup</button><button class="quiet" id="lock-key" type="button" hidden>Forget access key</button></div>
+    <button class="shortcut" id="import-local" type="button" hidden>Review existing entries from this phone</button>
+    <p class="save-status" id="save-status" role="status">Saved on this phone only</p>
+    <details id="github-panel" class="settings"><summary>Connect GitHub / change connection</summary>
+      <p class="small" style="margin:8px 0">The app saves to <strong>coffee-fund.json</strong> in a private repository. Connect both phones to the same repository. Your old entries stay on this phone until you choose to import them.</p>
+      <div class="row"><div><label for="github-owner">Repository owner</label><input id="github-owner" autocomplete="off" autocapitalize="none" spellcheck="false" value="tzui20"></div><div><label for="github-repo">Private data repository</label><input id="github-repo" autocomplete="off" autocapitalize="none" spellcheck="false" value="coffee-tracker-data"></div></div>
+      <label for="github-key">Restricted access key for this phone</label><input id="github-key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github_pat_…">
+      <label class="check-label"><input id="remember-key" type="checkbox">Remember the key on this trusted phone</label>
+      <p class="small">If unchecked, the key lasts for this browser session. Remembering it stores it in this browser until you forget it or it expires. Anyone with the key can change the selected data repository. Never put it in your public HTML, a URL or a WhatsApp message.</p>
+      <button id="connect" class="primary" type="button">Connect this phone</button>
+      <details class="settings"><summary>First-time setup (repository owner)</summary>
+        <ol class="setup-list"><li>On GitHub, create a <strong>private</strong> repository named <strong>coffee-tracker-data</strong>. Turn on <strong>Add README</strong>. Keep the website in its existing public repository.</li><li>In your GitHub account, open <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens</strong>.</li><li>Create a token for this phone, with an expiry date. Choose <strong>Only select repositories → coffee-tracker-data</strong>. Set repository permission <strong>Contents → Read and write</strong>. No other write permissions are needed.</li><li>As the repository owner, enter that token above on the trusted phone and tap <strong>Connect this phone</strong>. The shared data file is created automatically.</li><li>Repeat with a separate restricted token for the other phone. Use the same repository owner and name. Your partner does not need to edit files or set up a database account.</li><li>If you already logged contributions on either phone, use <strong>Review existing entries</strong> on that phone. Check the totals first to avoid recording the same contribution twice.</li></ol>
+        <p class="small">The repository owner authorizes both phones. These keys act on the owner’s behalf. Keep them restricted to the data repository; replace them when they expire. Sync runs while the tracker is open, about every 45 seconds, when you return to it, or when you tap Sync now.</p>
+        <p class="small" style="margin-top:10px"><a href="https://github.com/new" target="_blank" rel="noopener noreferrer">Create a repository</a> · <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a restricted token</a></p>
+      </details>
+    </details>
+  </section>
+
   <button class="share" id="share" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.8 7.3L3 20l1.3-4.5a8.5 8.5 0 1 1 16.2-4Z"/><path d="M8 7.5c0 4.5 4 8.5 8.5 8.5l.7-2.3-2.8-1.3-1.1 1.1a9 9 0 0 1-3.5-3.5l1.1-1.1-1.3-2.8L8 7.5Z" stroke-linejoin="round"/></svg>Share our progress on WhatsApp</button>
-  <p class="save-status" id="save-status" role="status">Saves on this device</p>
-  <details class="help"><summary>About saving &amp; sharing</summary><p>Your entries save in this browser on this device. Keep using the same link and browser. They don’t sync between phones, and clearing browser data removes them. Share your progress on WhatsApp to keep everyone in the loop.</p></details>
+
+  <details class="help"><summary>About saving &amp; sharing</summary><p>Without a GitHub connection, entries save only in this browser. Once both phones connect to the same private data repository, contributions and settings sync through GitHub. Wait for “Synced with GitHub” before closing the app. Offline changes stay queued on this phone; clearing browser data can erase that queue. Download a backup when you need one.</p></details>
   <p class="footer-note">Powered by puppy love &amp; future flat whites.</p>
 </main>
 <script>
+// Embedded into the delivered HTML: no library or server build is required.
+const CoffeeSync = (() => {
+  const empty = () => ({schema:1,goal:864,perDog:20,entries:[],removedIds:[],appliedOps:[]});
+  const positive = n => typeof n === 'number' && Number.isFinite(n) && n >= 0.01 && n <= 1e9;
+  const idOK = s => typeof s === 'string' && s.length > 0 && s.length <= 200;
+  function validate(raw) {
+    if (!raw || raw.schema !== 1 || !positive(raw.goal) || !positive(raw.perDog) || !Array.isArray(raw.entries) || !Array.isArray(raw.removedIds) || !Array.isArray(raw.appliedOps)) throw Error('The shared data file has an unexpected format. It has not been changed.');
+    const ids = new Set();
+    const entries = raw.entries.map(e => {
+      if (!e || !idOK(e.id) || ids.has(e.id) || !['dog','personal'].includes(e.kind) || !positive(e.amount) || typeof e.date !== 'string' || !Number.isFinite(Date.parse(e.date)) || typeof e.note !== 'string' || e.note.length > 80) throw Error('A shared contribution is invalid. The file has not been changed.');
+      ids.add(e.id); return {id:e.id,kind:e.kind,amount:e.amount,date:e.date,note:e.note};
+    });
+    if (!raw.removedIds.every(idOK) || !raw.appliedOps.every(idOK)) throw Error('The shared history is invalid. The file has not been changed.');
+    const removedIds = [...new Set(raw.removedIds)];
+    return {schema:1,goal:raw.goal,perDog:raw.perDog,entries:entries.filter(e=>!removedIds.includes(e.id)),removedIds,appliedOps:[...new Set(raw.appliedOps)]};
+  }
+  function apply(raw, operations) {
+    const doc = validate(raw), applied = new Set(doc.appliedOps), removed = new Set(doc.removedIds);
+    const entries = new Map(doc.entries.map(e=>[e.id,e]));
+    for (const op of operations) {
+      if (!idOK(op.id)) throw Error('Invalid change identifier.');
+      if (applied.has(op.id)) continue;
+      if (op.type === 'add') {
+        const entry = validate({...empty(),entries:[op.entry]}).entries[0];
+        if (!removed.has(entry.id) && !entries.has(entry.id)) entries.set(entry.id, entry);
+      } else if (op.type === 'remove') {
+        if (!Array.isArray(op.ids) || !op.ids.every(idOK)) throw Error('Invalid removal.');
+        for (const id of op.ids) { removed.add(id); entries.delete(id); }
+      } else if (op.type === 'setting' && ['goal','perDog'].includes(op.field) && positive(op.value)) doc[op.field] = op.value;
+      else throw Error('Invalid change.');
+      applied.add(op.id);
+    }
+    return {...doc,entries:[...entries.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)),removedIds:[...removed],appliedOps:[...applied]};
+  }
+  function encode(value) {
+    const bytes = new TextEncoder().encode(JSON.stringify(value,null,2));
+    if (bytes.length > 750000) throw Error('The shared history is too large for this small tracker. Export a backup before continuing.');
+    let str=''; for (let i=0;i<bytes.length;i+=8192) str+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    return btoa(str);
+  }
+  function decode(value) {
+    if (typeof value !== 'string' || value.length > 1100000) throw Error('The shared file is too large or invalid.');
+    const bytes = Uint8Array.from(atob(value.replace(/\s/g,'')),c=>c.charCodeAt(0));
+    return validate(JSON.parse(new TextDecoder().decode(bytes)));
+  }
+  async function request(config,token,suffix,method='GET',body,fetcher=fetch) {
+    const controller = new AbortController(); const timeout = setTimeout(()=>controller.abort(),15000);
+    try {
+      const response = await fetcher('https://api.github.com/repos/'+encodeURIComponent(config.owner)+'/'+encodeURIComponent(config.repo)+suffix,{
+        method,cache:'no-store',signal:controller.signal,
+        headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2026-03-10',...(body?{'Content-Type':'application/json'}:{})},
+        ...(body?{body:JSON.stringify(body)}:{})
+      });
+      if (!response.ok) {
+        const messages={401:'This access key has expired or is incorrect. Enter a new key to reconnect.',403:'GitHub refused access. Check Contents: read and write permission, or try again later if rate limited.',404:'Repository or file not found. Check the repository name and the key’s selected repository.',409:'Another edit arrived at the same time. Please retry.',422:'GitHub could not accept the update. Check the repository branch rules and retry.'};
+        const error=Error(messages[response.status] || 'GitHub could not complete the request ('+response.status+').');error.status=response.status;throw error;
+      }
+      return await response.json();
+    } catch(e) {
+      if (e.status) throw e;
+      if (e.name==='AbortError' || e instanceof TypeError) throw Error('Couldn’t reach GitHub. Pending changes are waiting on this phone.');
+      throw e;
+    } finally {clearTimeout(timeout);}
+  }
+  async function check(config,token,fetcher=fetch) {
+    const repo=await request(config,token,'','GET',undefined,fetcher);
+    if (repo.private !== true) throw Error('Choose a private repository for the savings data, separate from your public website repository.');
+    if (repo.permissions && repo.permissions.push === false) throw Error('This key cannot write to the repository. Give it Contents: read and write permission.');
+  }
+  async function read(config,token,fetcher=fetch) {
+    try {
+      const data=await request(config,token,'/contents/coffee-fund.json','GET',undefined,fetcher);
+      if (data.type !== 'file' || data.encoding !== 'base64' || typeof data.sha !== 'string') throw Error('The shared data path is not a supported file.');
+      return {doc:decode(data.content),sha:data.sha};
+    } catch(e) { if(e.status===404)return {doc:empty(),sha:null}; throw e; }
+  }
+  async function sync(config,token,operations,fetcher=fetch) {
+    for(let attempt=0;attempt<4;attempt++) {
+      const current=await read(config,token,fetcher);
+      const needed=operations.filter(op=>!current.doc.appliedOps.includes(op.id));
+      if(current.sha && !needed.length)return current.doc;
+      const doc=apply(current.doc,needed);
+      try {
+        await request(config,token,'/contents/coffee-fund.json','PUT',{message:'Update coffee fund [skip ci]',content:encode(doc),...(current.sha?{sha:current.sha}:{})},fetcher);
+        return doc;
+      } catch(e) {if(![409,422].includes(e.status)||attempt===3)throw e;}
+    }
+  }
+  return {empty,validate,apply,encode,decode,check,read,sync};
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports=CoffeeSync;
+
 (() => {
-  const KEY = 'coffee-machine-fund-v1';
-  const $ = id => document.getElementById(id);
-  let state;
-  try { state = JSON.parse(localStorage.getItem(KEY)) || { goal:864, perDog:20, entries:[] }; }
-  catch { state = { goal:864, perDog:20, entries:[] }; }
-  if (!Array.isArray(state.entries)) state.entries = [];
-  const money = n => new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(n);
-  const persist = () => {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); $('save-status').textContent='Saved on this device'; $('save-status').classList.remove('save-error'); }
-    catch { $('save-status').textContent='Couldn’t save — browser storage is unavailable'; $('save-status').classList.add('save-error'); }
-  };
+  const KEY='coffee-machine-fund-v1', CONNECTION='coffee-machine-github-v1';
+  const $=id=>document.getElementById(id);
+  const money=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(n);
+  const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
+  const localRead=k=>{try{return JSON.parse(localStorage.getItem(k));}catch{return null;}};
+  const validConfig=c=>c && /^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$/.test(c.owner) && /^[a-zA-Z0-9_.-]{1,100}$/.test(c.repo) && !['.','..'].includes(c.repo);
+  const target=c=>(c.owner+'/'+c.repo).toLowerCase();
+  const cacheKey=c=>'coffee-machine-shared-v1:'+target(c);
+  const secretKey=c=>'coffee-machine-github-key:'+target(c);
+  const same=(a,b)=>a&&b&&target(a)===target(b);
+  function localFund(){const old=localRead(KEY)||CoffeeSync.empty();return CoffeeSync.validate({...CoffeeSync.empty(),...old,schema:1});}
+  let state=CoffeeSync.empty(),config=localRead(CONNECTION),confirmed=CoffeeSync.empty(),pending=[],ready=true,token='',syncing=false,connecting=false,timer;
+  let status='Saved on this phone only — connect GitHub to share.',statusError=false,startupError='';
+  try{state=localFund();}catch{startupError='The saved fund could not be read. Its original data has been kept in this browser.';}
+  if(!validConfig(config))config=null;
+  if(config){
+    ready=false;
+    try{
+      const cached=localRead(cacheKey(config));
+      if(cached){confirmed=CoffeeSync.validate(cached.doc);pending=cached.pending;state=CoffeeSync.apply(confirmed,pending);ready=true;}
+      else state=CoffeeSync.empty();
+      token=sessionStorage.getItem(secretKey(config))||localStorage.getItem(secretKey(config))||'';
+    }catch{startupError='The shared backup could not be loaded. Reconnect before editing.';}
+    status=token?'Checking the shared fund…':'Shared fund locked — enter your access key to reconnect.';
+  }
+  function setStatus(text,error=false){status=text;statusError=error;paintConnection();}
+  function storeEnvelope(c,doc,ops){try{localStorage.setItem(cacheKey(c),JSON.stringify({doc,pending:ops}));}catch{throw Error('Browser storage is unavailable or full. The local copy could not be updated.');}}
+  function paintConnection(){
+    $('save-status').textContent=status;$('save-status').classList.toggle('save-error',statusError);
+    $('sync-mode').textContent=config?'Shared via GitHub':'On this phone only';
+    $('sync-description').textContent=config?target(config)+' · '+(pending.length?pending.length+' change'+(pending.length===1?'':'s')+' waiting to sync':token?'Connected on this phone':'Access key needed on this phone'):'Connect both phones to the same private data repository.';
+    $('sync-now').hidden=!config;$('lock-key').hidden=!config||!token;
+    $('sync-now').disabled=syncing||connecting||!token;$('sync-now').textContent=syncing?'Syncing…':'Sync now';
+    $('connect').disabled=syncing||connecting;$('connect').textContent=connecting?'Connecting…':'Connect this phone';
+    ['add','clear','goal','per-dog'].forEach(id=>$(id).disabled=!ready||connecting);
+    let source;try{source=localFund();}catch{}
+    const known=new Set([...state.entries.map(e=>e.id),...(state.removedIds||[])]);
+    const count=source?source.entries.filter(e=>!known.has(e.id)).length:0;
+    $('import-local').hidden=!config||!ready||!count;
+    $('import-local').textContent='Review '+count+' existing entr'+(count===1?'y':'ies')+' from this phone';
+    $('import-local').disabled=connecting;
+  }
+  function enqueue(operations){
+    try{
+      if(connecting)throw Error('Please wait for the connection to finish before editing.');
+      if(!ready)throw Error('Connect to the shared fund before adding contributions.');
+      const ops=operations.map(op=>({...op,id:uid()}));
+      if(config){
+        const next=[...pending,...ops],nextState=CoffeeSync.apply(confirmed,next);
+        storeEnvelope(config,confirmed,next);pending=next;state=nextState;
+        setStatus(pending.length+' change'+(pending.length===1?'':'s')+' saved on this phone, waiting to sync.');
+        clearTimeout(timer);timer=setTimeout(syncNow,600);
+      }else{
+        const next=CoffeeSync.apply(state,ops);localStorage.setItem(KEY,JSON.stringify(next));state=next;
+        setStatus('Saved on this phone only — connect GitHub to share.');
+      }
+      render();paintConnection();return true;
+    }catch(e){setStatus(e.message,true);return false;}
+  }
+  async function syncNow(){
+    if(!config||syncing||connecting)return;
+    if(!token){setStatus('Enter your access key below to send or receive shared updates.',true);return;}
+    syncing=true;setStatus('Syncing with GitHub…');
+    try{
+      const batch=pending.slice();
+      const doc=await CoffeeSync.sync(config,token,batch);
+      const acknowledged=new Set(doc.appliedOps);
+      const next=pending.filter(op=>!acknowledged.has(op.id));
+      storeEnvelope(config,doc,next);confirmed=doc;pending=next;state=CoffeeSync.apply(confirmed,pending);ready=true;
+      render();
+      setStatus(pending.length?'New changes waiting to sync.':'Synced with GitHub · '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}));
+    }catch(e){setStatus(e.message+(pending.length?' '+pending.length+' change(s) still waiting on this phone.':''),true);}
+    finally{syncing=false;paintConnection();}
+  }
   function render() {
     const personal = state.entries.filter(x=>x.kind==='personal').reduce((a,x)=>a+x.amount,0);
     const dog = state.entries.filter(x=>x.kind==='dog').reduce((a,x)=>a+x.amount,0);
@@ -92,7 +270,7 @@ main{max-width:600px;margin:auto;padding:24px 20px 36px}.masthead{display:flex;a
     $('coffee-fill').style.height=`${percent}%`; $('goal-caption').textContent=money(goal)+' coffee dream'; $('saved').textContent=money(saved); $('remaining').textContent=money(Math.max(0,goal-saved)); $('percent').textContent=`${Math.round(percent)}% of goal`;
     $('bar').style.width=`${percent}%`; document.querySelector('[role="progressbar"]').setAttribute('aria-valuenow',String(Math.round(percent)));
     $('personal-total').textContent=money(personal); $('dog-total').textContent=money(dog);
-    $('goal').value=state.goal; $('per-dog').value=state.perDog;
+    if(document.activeElement!==$('goal'))$('goal').value=state.goal; if(document.activeElement!==$('per-dog'))$('per-dog').value=state.perDog;
     const count = state.perDog > 0 ? Math.ceil(Math.max(0,goal-saved)/state.perDog) : 0;
     $('dog-count').textContent = saved>=goal ? 'Goal reached — lovely work!' : `About ${count} more doggy cares at ${money(Number(state.perDog)||20)} each would cover what’s left.`;
     $('encouragement').textContent = saved >= goal ? 'The coffee dream is officially happening! ☕' : saved >= goal*.75 ? 'So close you can almost smell the coffee.' : saved >= goal*.5 ? 'Halfway there. Look at you go!' : saved > 0 ? 'Every little bit brings the first sip closer.' : 'A little saving. A little dog sitting. A lot of coffee.';
@@ -103,28 +281,79 @@ main{max-width:600px;margin:auto;padding:24px 20px 36px}.masthead{display:flex;a
       const left=document.createElement('span'); left.textContent=item.kind==='dog'?'🐾 Doggy-care earnings':'♡ Money from me';
       const sub=document.createElement('small'); sub.textContent=[new Date(item.date).toLocaleDateString('en-GB'),item.note].filter(Boolean).join(' · '); left.appendChild(sub);
       const right=document.createElement('span'); right.className='entry-right'; right.textContent=money(item.amount);
-      const del=document.createElement('button'); del.className='delete'; del.textContent='Remove'; del.setAttribute('aria-label','Remove '+money(item.amount)+' contribution'); del.addEventListener('click',()=>{state.entries=state.entries.filter(x=>x.id!==item.id);persist();render();}); right.appendChild(del);
+      const del=document.createElement('button'); del.disabled=!ready||connecting; del.className='delete'; del.textContent='Remove'; del.setAttribute('aria-label','Remove '+money(item.amount)+' contribution'); del.addEventListener('click',()=>{enqueue([{type:'remove',ids:[item.id]}]);}); right.appendChild(del);
       li.append(left,right); list.appendChild(li);
     });
   }
+
   $('add').addEventListener('click',()=>{
-    const amount=Number($('amount').value); if(!Number.isFinite(amount)||amount<=0){$('form-message').textContent='Pop in an amount greater than £0 first.'; $('amount').focus();return;}
-    $('form-message').textContent=''; state.entries.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),kind:$('kind').value,amount:Math.round(amount*100)/100,note:$('note').value.trim(),date:new Date().toISOString()});
-    $('amount').value='';$('note').value='';persist();render(); $('form-message').textContent='A little closer to coffee. Contribution added!';
+    const amount=Math.round(Number($('amount').value)*100)/100;
+    if(!Number.isFinite(amount)||amount<0.01||amount>1e9){$('form-message').textContent='Pop in an amount between £0.01 and £1 billion.';$('amount').focus();return;}
+    if(enqueue([{type:'add',entry:{id:uid(),kind:$('kind').value,amount,note:$('note').value.trim().slice(0,80),date:new Date().toISOString()}}])){
+      $('amount').value='';$('note').value='';$('form-message').textContent=config?'Added to this phone’s sync queue. Check the sync status below.':'A little closer to coffee. Contribution added!';
+    }
   });
-  $('goal').addEventListener('change',()=>{state.goal=Math.max(0.01,Number($('goal').value)||864);persist();render();});
-  $('per-dog').addEventListener('change',()=>{state.perDog=Math.max(0.01,Number($('per-dog').value)||20);persist();render();});
+  [['goal','goal'],['per-dog','perDog']].forEach(([id,field])=>$(id).addEventListener('change',()=>{
+    const value=Math.round(Number($(id).value)*100)/100;
+    if(!Number.isFinite(value)||value<0.01||value>1e9){render();setStatus('Please choose an amount between £0.01 and £1 billion.',true);return;}
+    enqueue([{type:'setting',field,value}]);
+  }));
+  $('clear').addEventListener('click',()=>{if(confirm(config?'Remove the contributions currently shown from the shared fund on both phones?':'Remove all contributions from this phone?'))enqueue([{type:'remove',ids:state.entries.map(e=>e.id)}]);});
+  $('dog-shortcut').addEventListener('click',()=>{$('kind').value='dog';$('amount').value=state.perDog;$('amount').focus();});
   $('share').addEventListener('click',()=>{
-    const personal=state.entries.filter(x=>x.kind==='personal').reduce((a,x)=>a+x.amount,0);
-    const dog=state.entries.filter(x=>x.kind==='dog').reduce((a,x)=>a+x.amount,0);
-    const saved=personal+dog, goal=Number(state.goal)||864, remaining=Math.max(0,goal-saved);
-    const text=`☕ Coffee machine fund update\n\nSaved: ${money(saved)} of ${money(goal)} (${Math.min(100,Math.round(saved/goal*100))}%)\nMoney from me: ${money(personal)}\nDoggy-care earnings: ${money(dog)}\nStill to save: ${money(remaining)}${remaining>0?`\nAbout ${Math.ceil(remaining/(Number(state.perDog)||20))} more doggy cares at ${money(Number(state.perDog)||20)} each.`:''}`;
+    const personal=state.entries.filter(e=>e.kind==='personal').reduce((a,e)=>a+e.amount,0),dog=state.entries.filter(e=>e.kind==='dog').reduce((a,e)=>a+e.amount,0);
+    const saved=personal+dog,remaining=Math.max(0,state.goal-saved);
+    const text=`☕ Coffee machine fund update\n\nSaved: ${money(saved)} of ${money(state.goal)}\nMoney from me: ${money(personal)}\nDoggy-care earnings: ${money(dog)}\nStill to save: ${money(remaining)}${pending.length?'\n⚠ Some changes are still waiting to sync.':''}`;
     window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
   });
-  $('clear').addEventListener('click',()=>{if(confirm('Remove all contributions from this device?')){state.entries=[];persist();render();}});
-  $('dog-shortcut').addEventListener('click',()=>{ $('kind').value='dog'; $('amount').value=state.perDog; $('amount').focus(); });
-  render();
+  $('connect').addEventListener('click',async()=>{
+    const candidate={owner:$('github-owner').value.trim(),repo:$('github-repo').value.trim()};
+    if(!validConfig(candidate)){setStatus('Enter a valid GitHub username and repository name.',true);return;}
+    if(config&&!same(config,candidate)&&pending.length){setStatus('Sync the pending changes before switching repositories.',true);return;}
+    const key=$('github-key').value.trim()||(same(config,candidate)?token:'');
+    if(!key){setStatus('Enter the restricted GitHub access key for this phone.',true);$('github-key').focus();return;}
+    connecting=true;setStatus('Checking the private data repository…');paintConnection();
+    try{
+      await CoffeeSync.check(candidate,key);
+      let waiting=[];
+      if(same(config,candidate))waiting=pending;
+      else{const cached=localRead(cacheKey(candidate));if(cached){CoffeeSync.validate(cached.doc);CoffeeSync.apply(cached.doc,cached.pending);waiting=cached.pending;}}
+      const doc=await CoffeeSync.sync(candidate,key,waiting);
+      storeEnvelope(candidate,doc,[]);
+      localStorage.setItem(CONNECTION,JSON.stringify(candidate));
+      if($('remember-key').checked){localStorage.setItem(secretKey(candidate),key);sessionStorage.removeItem(secretKey(candidate));}
+      else{sessionStorage.setItem(secretKey(candidate),key);localStorage.removeItem(secretKey(candidate));}
+      config=candidate;token=key;confirmed=doc;pending=[];state=doc;ready=true;$('github-key').value='';
+      render();setStatus('Connected. Both phones can use this shared fund.');
+    }catch(e){setStatus(e.message,true);}
+    finally{connecting=false;paintConnection();}
+  });
+  $('sync-now').addEventListener('click',syncNow);
+  $('lock-key').addEventListener('click',()=>{
+    if(syncing||connecting)return;
+    try{sessionStorage.removeItem(secretKey(config));localStorage.removeItem(secretKey(config));token='';$('github-key').value='';$('remember-key').checked=false;setStatus('Access key removed from this phone. The fund and pending changes are kept.');}catch{setStatus('Could not remove the saved access key. Clear this site’s browser data if you need to remove it.',true);}
+  });
+  $('import-local').addEventListener('click',()=>{
+    let old;try{old=localFund();}catch{setStatus('Could not read the old entries.',true);return;}
+    const known=new Set([...state.entries.map(e=>e.id),...(state.removedIds||[])]),entries=old.entries.filter(e=>!known.has(e.id));
+    if(!entries.length)return;
+    if(confirm('Add '+entries.length+' old entries totalling '+money(entries.reduce((s,e)=>s+e.amount,0))+' to the shared fund? Only do this if these contributions are not already recorded there under different entries. Your shared goal and doggy-care rate stay as they are.'))enqueue(entries.map(entry=>({type:'add',entry})));
+  });
+  $('backup').addEventListener('click',()=>{
+    const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),fund:state,pendingChanges:pending},null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='coffee-fund-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+  });
+  $('github-owner').value=config?config.owner:'tzui20';$('github-repo').value=config?config.repo:'coffee-tracker-data';
+  try{$('remember-key').checked=!!config&&!!localStorage.getItem(secretKey(config));}catch{}
+  window.addEventListener('online',syncNow);
+  window.addEventListener('focus',()=>{if(token)syncNow();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)syncNow();});
+  setInterval(()=>{if(!document.hidden&&token)syncNow();},45000);
+  render();paintConnection();
+  if(startupError)setStatus(startupError,true);
+  else if(config&&token)syncNow();
 })();
+
 </script>
 </body>
 </html>
