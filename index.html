@@ -1,91 +1,76 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f2e9">
-  <title>Coffee machine savings tracker</title>
-  <style>
-    :root { color-scheme: light; --ink:#25352c; --muted:#68766d; --green:#315c45; --pale:#e6eee7; --cream:#f7f2e9; --line:#e6e1d8; --white:#fffdf9; }
-    * { box-sizing:border-box }
-    body { margin:0; background:var(--cream); color:var(--ink); font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; }
-    main { width:min(100% - 28px,620px); margin:28px auto 48px; }
-    header { margin:0 0 20px; }
-    .eyebrow { color:var(--green); text-transform:uppercase; letter-spacing:.12em; font-weight:750; font-size:.75rem; }
-    h1 { font-size:clamp(1.8rem,7vw,2.5rem); line-height:1.08; margin:.35rem 0 .5rem; letter-spacing:-.04em; }
-    p { margin:.35rem 0; color:var(--muted); }
-    .card { background:var(--white); border:1px solid var(--line); border-radius:18px; padding:20px; margin:14px 0; box-shadow:0 5px 18px #25352c0a; }
-    .total { display:flex; justify-content:space-between; gap:16px; align-items:end; }
-    .total strong { font-size:2rem; line-height:1.1; letter-spacing:-.04em; }
-    .small { color:var(--muted); font-size:.88rem; }
-    .progress { height:12px; background:#e9e6df; border-radius:99px; overflow:hidden; margin:16px 0 8px; }
-    .bar { height:100%; width:0; background:var(--green); border-radius:99px; transition:width .2s; }
-    .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
-    .stat { background:var(--pale); border-radius:12px; padding:12px; }
-    .stat strong { display:block; font-size:1.2rem; }
-    label { display:block; font-size:.9rem; font-weight:700; margin:12px 0 5px; }
-    input { width:100%; min-height:46px; border:1px solid #d8d7ce; border-radius:10px; padding:10px 12px; font:inherit; color:var(--ink); background:#fff; }
-    input:focus { outline:3px solid #315c4533; border-color:var(--green); }
-    .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-    button { border:0; border-radius:11px; min-height:46px; padding:10px 15px; font:inherit; font-weight:700; cursor:pointer; }
-    .primary { color:white; background:var(--green); width:100%; margin-top:14px; }
-    .share { background:#e4f2e8; color:#174c2c; width:100%; margin-top:10px; }
-    .quiet { color:var(--muted); background:#efede7; font-size:.85rem; min-height:38px; }
-    .entries { margin:0; padding:0; list-style:none; }
-    .entry { display:flex; justify-content:space-between; gap:10px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); }
-    .entry:last-child { border-bottom:0; }
-    .entry small { display:block; color:var(--muted); }
-    .entry-right { text-align:right; white-space:nowrap; }
-    .delete { margin-left:8px; border:0; padding:4px 7px; min-height:auto; background:transparent; color:#8c4c42; font-size:.8rem; }
-    .empty { color:var(--muted); padding:10px 0 0; }
-    details { margin-top:14px; }
-    summary { cursor:pointer; color:var(--muted); font-size:.9rem; }
-    .note { border-left:3px solid #d5cbb7; padding-left:12px; margin-top:12px; font-size:.86rem; }
-    @media(max-width:420px) { .card { padding:16px; } .row { grid-template-columns:1fr; gap:0; } }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf5ed">
+<title>Barks &amp; brews · Our coffee fund</title>
+<style>
+:root{color-scheme:light;--paper:#faf5ed;--card:#fffdf9;--ink:#49372e;--muted:#796b61;--line:#e8ded2;--green:#46644f;--sage:#eef1e6;--rose:#f8e6df;--clay:#a3543b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 ui-rounded,'Segoe UI',system-ui,-apple-system,sans-serif}button,input,select{font:inherit}button,a,input,select,summary{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--clay);outline-offset:4px}button:active{transform:translateY(1px)}[hidden]{display:none!important}
+main{max-width:600px;margin:auto;padding:24px 20px 36px}.masthead{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:.88rem;font-weight:800;letter-spacing:.02em}.brand span{display:inline-grid;place-items:center;background:var(--rose);width:29px;height:29px;border-radius:50%;margin-right:6px}.tiny-label{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}header{text-align:center;padding:18px 0 22px}.illustration{width:245px;height:139px;max-width:100%;display:block;margin:0 auto 3px}.eyebrow{font-size:.7rem;font-weight:750;text-transform:uppercase;letter-spacing:.17em;color:var(--clay)}h1{font:500 clamp(2rem,7.6vw,2.8rem)/1.08 Georgia,'Times New Roman',serif;letter-spacing:-.04em;margin:8px 0 9px}h1 em{font-weight:400;color:var(--clay)}p{margin:0;color:var(--muted)}header p{font-size:.88rem;max-width:335px;margin:auto}h2{font-size:1.03rem;font-weight:750;margin:0;letter-spacing:-.02em}.card{background:var(--card);border:1px solid var(--line);border-radius:23px;padding:22px;margin-bottom:15px;box-shadow:0 4px 0 #e8ded238}.savings-card{position:relative}.section-label{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;font-weight:750;color:var(--muted)}.total{display:flex;align-items:center;justify-content:space-between;gap:12px}.big-total{font-size:clamp(2.25rem,9vw,3rem);font-weight:750;line-height:1.2;letter-spacing:-.06em;display:block;margin:4px 0}.goal-caption{font-size:.8rem;color:var(--muted)}.percent{display:inline-block;font-size:.74rem;font-weight:750;color:var(--green);background:var(--sage);padding:5px 10px;border-radius:100px;white-space:nowrap}.cup-scene{position:relative;flex:none;width:90px;height:90px;margin-right:8px}.mini-cup{position:absolute;width:64px;height:61px;left:5px;top:14px;border:3px solid #75594a;border-radius:7px 7px 23px 23px;background:#fff9ee;z-index:1;overflow:hidden}.mini-handle{position:absolute;width:29px;height:32px;right:0;top:25px;border:3px solid #75594a;border-radius:0 15px 15px 0}.coffee-fill{position:absolute;bottom:0;left:0;right:0;background:#cd9978;transition:height .5s;min-height:0}.coffee-fill:before{content:'';position:absolute;top:-5px;left:-5px;width:110%;height:10px;background:#dfb796;border-radius:50%}.cup-heart{position:absolute;inset:0;display:grid;place-items:center;color:#9e593f;font-size:28px;z-index:2}.cup-saucer{position:absolute;bottom:9px;left:0;width:80px;border-bottom:3px solid #75594a;border-radius:50%;height:9px}.progress{height:13px;border:1px solid #e7dfd0;background:#f0ebe2;border-radius:99px;overflow:hidden;margin:19px 0 10px}.bar{height:100%;width:0;background:repeating-linear-gradient(110deg,#809371 0px,#809371 10px,#92a381 10px,#92a381 20px);border-radius:99px;transition:width .45s}.milestones{display:flex;justify-content:space-between;margin:0 0 16px;color:#8c7c70;font-size:.69rem}.milestones span{border:1px solid var(--line);border-radius:99px;padding:2px 8px;background:#fffdf9}.milestones .reached{background:var(--sage);border-color:#b5c1a6;color:#3d593d}.remaining{font-size:.87rem}.remaining strong{font-size:1rem}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}.stat{border-radius:14px;padding:12px;background:var(--rose)}.stat.dog{background:var(--sage)}.stat-icon{display:block;font-size:1.15rem;line-height:1.2;margin-bottom:5px}.small{font-size:.79rem;color:var(--muted)}.stat strong{display:block;font-size:1.25rem;font-weight:750;margin-top:2px;letter-spacing:-.02em}.stat .small{font-size:.74rem}.card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}.card-icon{background:#f3ece2;width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;margin-right:6px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}.row>div{min-width:0}label{display:block;font-size:.78rem;font-weight:700;margin:14px 0 6px}input,select{width:100%;min-width:0;min-height:48px;border:1px solid #ddd2c3;border-radius:12px;padding:11px;color:var(--ink);background:#fffcf7;font-size:16px}input::placeholder{color:#94877b}input:focus,select:focus{outline:3px solid #8b9d7c33;border-color:var(--green)}button{border:0;min-height:46px;border-radius:12px;padding:10px 13px;font-weight:700}.primary{width:100%;background:var(--green);color:#fffdf7;margin-top:15px;box-shadow:0 3px 0 #344c3b;font-size:.91rem}.primary:hover{background:#3b5743}.shortcut{font-size:.75rem;background:var(--sage);color:var(--green);min-height:36px;padding:7px 10px;border:1px solid #dae2cf;margin-top:11px}.form-message{font-size:.78rem;color:var(--green);margin-top:10px}.form-message:empty{display:none}.settings{padding-top:14px;margin-top:18px;border-top:1px dashed var(--line)}summary{cursor:pointer;font-size:.79rem;font-weight:650;color:var(--muted);min-height:32px;padding:4px 0}.dog-count{background:#f6f0e5;border-radius:12px;padding:10px 12px;font-size:.76rem;color:#75604b;margin:14px 0 0}.quiet{color:var(--muted);background:transparent;font-size:.72rem;min-height:40px;padding:8px}.entries{list-style:none;margin:6px 0 0;padding:0}.entry{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px dashed var(--line);font-size:.83rem}.entry:last-child{border-bottom:0;padding-bottom:0}.entry>span:first-child{min-width:0;overflow-wrap:anywhere}.entry small{display:block;font-size:.72rem;color:var(--muted);margin-top:3px}.entry-right{text-align:right;flex:none;font-weight:700}.delete{display:block;margin-left:auto;min-height:36px;padding:5px 0 0 10px;font-size:.68rem;color:#9a6754;background:transparent;font-weight:500}.empty{text-align:center;padding:19px 0 10px}.empty-icon{font-size:1.55rem;display:block;margin-bottom:5px}.empty strong{font-size:.85rem;display:block;font-weight:650;color:var(--ink)}.empty p{font-size:.76rem;margin-top:3px}.share{display:flex;justify-content:center;align-items:center;gap:9px;width:100%;min-height:50px;background:#e9eee2;border:1px solid #d6dfcc;color:#38523b;font-size:.86rem;border-radius:15px}.share svg{width:18px;height:18px}.save-status{font-size:.7rem;color:var(--muted);display:flex;justify-content:center;align-items:center;gap:6px;margin-top:15px}.save-status:before{content:'';width:5px;height:5px;background:#7e9270;border-radius:50%}.save-error{color:#a14431}.save-error:before{background:#a14431}.help{text-align:center;margin-top:4px}.help summary{font-size:.7rem;font-weight:400}.help p{font-size:.73rem;max-width:430px;margin:4px auto 0}.footer-note{text-align:center;font:italic .85rem Georgia,serif;color:#9b7963;margin:21px 0 0}.save-error{font-weight:650}
+@media(min-width:650px){main{padding-top:30px}header{padding:20px 0 25px}.card{padding:25px}.illustration{width:270px;height:150px}}
+@media(max-width:370px){main{padding:18px 12px 28px}.card{padding:17px}.row{grid-template-columns:1fr;gap:0}.tiny-label{font-size:.6rem}.stat{padding:10px}.stat .small{font-size:.69rem}.cup-scene{transform:scale(.85);transform-origin:right center;margin-left:-10px}.percent{font-size:.66rem}.entry{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
 <body>
 <main>
+  <div class="masthead"><div class="brand"><span aria-hidden="true">☕</span>barks &amp; brews</div><div class="tiny-label">one little dream</div></div>
   <header>
-    <div class="eyebrow">Our savings goal</div>
-    <h1>Coffee machine fund ☕</h1>
-    <p>Keep track of what we’ve put aside, including doggy-care money.</p>
+    <svg class="illustration" viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A sleepy dog curled up beside a heart-shaped coffee cup">
+      <ellipse cx="140" cy="143" rx="116" ry="8" fill="#EDE4D7"/>
+      <path d="M47 35v12M41 41h12M231 25v10M226 30h10" stroke="#BD9273" stroke-width="2" stroke-linecap="round"/>
+      <path d="M212 53c-9-8-17 3-1 12 16-9 8-20 1-12Z" fill="#E2AD9F"/>
+      <path d="M137 18c-9 10 8 13-1 24M153 11c-10 11 8 15-2 27M169 20c-9 9 7 12-1 22" stroke="#C9B6A2" stroke-width="3" stroke-linecap="round"/>
+      <path d="M185 71h10c25 0 25 34 0 34h-7" stroke="#795748" stroke-width="7"/>
+      <path d="M114 62h76v43c0 23-13 35-38 35s-38-12-38-35V62Z" fill="#F8E2D4" stroke="#795748" stroke-width="3"/>
+      <ellipse cx="152" cy="63" rx="38" ry="7" fill="#FDF4E5" stroke="#795748" stroke-width="3"/>
+      <ellipse cx="152" cy="64" rx="30" ry="4" fill="#A57451"/>
+      <path d="M152 92c-12-13-29 5 0 21 29-16 12-34 0-21Z" fill="#B77156"/>
+      <path d="M112 143h87" stroke="#795748" stroke-width="3" stroke-linecap="round"/>
+      <path d="M47 119c-15-16-20-4-12 3" stroke="#A27752" stroke-width="12" stroke-linecap="round"/>
+      <path d="M44 136c-11-9-7-35 16-43 30-11 57 4 60 24 3 24-29 23-44 23H54c-4 0-7-1-10-4Z" fill="#C5996D" stroke="#795748" stroke-width="2.5"/>
+      <path d="M83 99c8-9 28-11 39 2 7 10 6 27-4 32-13 8-34 2-39-9-4-8-1-18 4-25Z" fill="#DDB68B" stroke="#795748" stroke-width="2.5"/>
+      <path d="M84 101c-16-10-22 15-8 25 6 4 10-10 8-25Z" fill="#9D704E" stroke="#795748" stroke-width="2.5"/>
+      <ellipse cx="116" cy="121" rx="13" ry="10" fill="#F2D9B9"/>
+      <path d="M96 115c2 3 5 3 7 0" stroke="#62473B" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="124" cy="118" rx="4" ry="3" fill="#62473B"/>
+      <path d="M68 136h20" stroke="#795748" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="99" cy="122" r="3" fill="#D7947D"/>
+      <path d="m66 67 8-2-5 9 8-2M82 53l6-1-4 7 6-1" stroke="#9E8F7D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="eyebrow">Our coffee machine fund</div>
+    <h1>Good dogs.<br><em>Great coffee.</em></h1>
+    <p id="encouragement">A little saving. A little dog sitting. A lot of coffee.</p>
   </header>
-
-  <section class="card" aria-live="polite">
-    <div class="total"><div><div class="small">Saved so far</div><strong id="saved">£0.00</strong></div><div class="small" id="percent">0% of goal</div></div>
+  <section class="card savings-card" aria-label="Savings progress">
+    <div class="total"><span class="section-label">In the coffee pot</span><span class="percent" id="percent">0% of goal</span></div>
+    <div class="total" style="margin-top:9px"><div><strong class="big-total" id="saved">£0.00</strong><span class="goal-caption" id="goal-caption">£864.00 coffee dream</span></div><div class="cup-scene" aria-hidden="true"><div class="mini-handle"></div><div class="mini-cup"><div class="coffee-fill" id="coffee-fill"></div><span class="cup-heart">♥</span></div><div class="cup-saucer"></div></div></div>
     <div class="progress" role="progressbar" aria-label="Savings progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar" id="bar"></div></div>
-    <div class="total"><span class="small">Still to save</span><strong id="remaining">£864.00</strong></div>
-    <div class="stats">
-      <div class="stat"><span class="small">Your contributions</span><strong id="personal-total">£0.00</strong></div>
-      <div class="stat"><span class="small">Doggy-care earnings</span><strong id="dog-total">£0.00</strong></div>
-    </div>
+    <div class="milestones"><span data-milestone="25">25% ♡</span><span data-milestone="50">50% ♡</span><span data-milestone="75">75% ♡</span><span data-milestone="100">coffee! ☕</span></div>
+    <div class="total remaining"><span>Still to tuck away</span><strong id="remaining">£864.00</strong></div>
+    <div class="stats"><div class="stat"><span class="stat-icon" aria-hidden="true">♡</span><span class="small">Money from me</span><strong id="personal-total">£0.00</strong></div><div class="stat dog"><span class="stat-icon" aria-hidden="true">🐾</span><span class="small">Doggy-care earnings</span><strong id="dog-total">£0.00</strong></div></div>
+    <p class="dog-count" id="dog-count"></p>
   </section>
-
-  <section class="card">
-    <h2 style="font-size:1.15rem;margin:0">Add to the fund</h2>
-    <div class="row">
-      <div><label for="kind">Contribution type</label><select id="kind" style="width:100%;height:46px;border:1px solid #d8d7ce;border-radius:10px;padding:8px 10px;background:#fff;font:inherit"><option value="personal">Money from me</option><option value="dog">Doggy-care earnings</option></select></div>
-      <div><label for="amount">Amount (£)</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 20"></div>
-    </div>
-    <label for="note">Note <span class="small">(optional)</span></label><input id="note" type="text" maxlength="80" placeholder="e.g. Saturday's dog sitting">
-    <button class="primary" id="add">Add contribution</button>
-    <div class="row" style="margin-top:10px">
-      <div><label for="goal">Goal (£)</label><input id="goal" type="number" min="1" step="0.01" value="864"></div>
-      <div><label for="per-dog">Earned per doggy care (£)</label><input id="per-dog" type="number" min="0.01" step="0.01" value="20"></div>
-    </div>
-    <p class="small" id="dog-count">That’s 0 doggy cares at £20 each.</p>
+  <section class="card" aria-labelledby="add-heading">
+    <h2 id="add-heading"><span class="card-icon" aria-hidden="true">＋</span>A little for the pot</h2>
+    <div class="row"><div><label for="kind">Where’s it coming from?</label><select id="kind"><option value="personal">♡ Money from me</option><option value="dog">🐾 Doggy-care earnings</option></select></div><div><label for="amount">Amount (£)</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"></div></div>
+    <button class="shortcut" id="dog-shortcut" type="button">🐾 Fill in one doggy care</button>
+    <label for="note">A little note <span class="small" style="font-weight:400">(optional)</span></label><input id="note" type="text" maxlength="80" placeholder="e.g. A lovely afternoon with Teddy">
+    <button class="primary" id="add" type="button">Add to the coffee pot ♡</button>
+    <p class="form-message" id="form-message" role="status"></p>
+    <details class="settings"><summary>Our goal &amp; doggy-care rate</summary><div class="row"><div><label for="goal">Coffee machine goal (£)</label><input id="goal" type="number" min="0.01" step="0.01" inputmode="decimal" value="864"></div><div><label for="per-dog">Per doggy care (£)</label><input id="per-dog" type="number" min="0.01" step="0.01" inputmode="decimal" value="20"></div></div></details>
   </section>
-
-  <section class="card">
-    <div class="total"><h2 style="font-size:1.15rem;margin:0">Contribution history</h2><button class="quiet" id="clear">Clear all</button></div>
+  <section class="card" aria-labelledby="history-heading">
+    <div class="card-top"><h2 id="history-heading"><span class="card-icon" aria-hidden="true">↗</span>Little steps, logged</h2><button class="quiet" id="clear" type="button">Clear all</button></div>
     <ul class="entries" id="entries"></ul>
-    <p class="empty" id="empty">No contributions yet. Add the first one above.</p>
+    <div class="empty" id="empty"><span class="empty-icon" aria-hidden="true">🌱</span><strong>Every coffee dream starts somewhere.</strong><p>Your first contribution will appear here.</p></div>
   </section>
-
-  <button class="share" id="share">Share an update on WhatsApp</button>
-  <p class="small" style="text-align:center;margin-top:8px">The tracker saves on this device. Use the WhatsApp button to share the latest totals.</p>
-  <details><summary>How sharing works</summary><p class="note">This file doesn’t sync between phones. Keep one copy as the main tracker, then share its WhatsApp update so everyone can see the latest totals. Opening or sending the HTML file on another phone creates a separate tracker there.</p></details>
+  <button class="share" id="share" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.8 7.3L3 20l1.3-4.5a8.5 8.5 0 1 1 16.2-4Z"/><path d="M8 7.5c0 4.5 4 8.5 8.5 8.5l.7-2.3-2.8-1.3-1.1 1.1a9 9 0 0 1-3.5-3.5l1.1-1.1-1.3-2.8L8 7.5Z" stroke-linejoin="round"/></svg>Share our progress on WhatsApp</button>
+  <p class="save-status" id="save-status" role="status">Saves on this device</p>
+  <details class="help"><summary>About saving &amp; sharing</summary><p>Your entries save in this browser on this device. Keep using the same link and browser. They don’t sync between phones, and clearing browser data removes them. Share your progress on WhatsApp to keep everyone in the loop.</p></details>
+  <p class="footer-note">Powered by puppy love &amp; future flat whites.</p>
 </main>
 <script>
 (() => {
@@ -96,21 +81,26 @@
   catch { state = { goal:864, perDog:20, entries:[] }; }
   if (!Array.isArray(state.entries)) state.entries = [];
   const money = n => new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(n);
-  const persist = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const persist = () => {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); $('save-status').textContent='Saved on this device'; $('save-status').classList.remove('save-error'); }
+    catch { $('save-status').textContent='Couldn’t save — browser storage is unavailable'; $('save-status').classList.add('save-error'); }
+  };
   function render() {
     const personal = state.entries.filter(x=>x.kind==='personal').reduce((a,x)=>a+x.amount,0);
     const dog = state.entries.filter(x=>x.kind==='dog').reduce((a,x)=>a+x.amount,0);
     const saved = personal + dog, goal = Math.max(0.01, Number(state.goal)||864), percent = Math.min(100, saved/goal*100);
-    $('saved').textContent=money(saved); $('remaining').textContent=money(Math.max(0,goal-saved)); $('percent').textContent=`${Math.round(percent)}% of goal`;
+    $('coffee-fill').style.height=`${percent}%`; $('goal-caption').textContent=money(goal)+' coffee dream'; $('saved').textContent=money(saved); $('remaining').textContent=money(Math.max(0,goal-saved)); $('percent').textContent=`${Math.round(percent)}% of goal`;
     $('bar').style.width=`${percent}%`; document.querySelector('[role="progressbar"]').setAttribute('aria-valuenow',String(Math.round(percent)));
     $('personal-total').textContent=money(personal); $('dog-total').textContent=money(dog);
     $('goal').value=state.goal; $('per-dog').value=state.perDog;
     const count = state.perDog > 0 ? Math.ceil(Math.max(0,goal-saved)/state.perDog) : 0;
     $('dog-count').textContent = saved>=goal ? 'Goal reached — lovely work!' : `About ${count} more doggy cares at ${money(Number(state.perDog)||20)} each would cover what’s left.`;
+    $('encouragement').textContent = saved >= goal ? 'The coffee dream is officially happening! ☕' : saved >= goal*.75 ? 'So close you can almost smell the coffee.' : saved >= goal*.5 ? 'Halfway there. Look at you go!' : saved > 0 ? 'Every little bit brings the first sip closer.' : 'A little saving. A little dog sitting. A lot of coffee.';
+    document.querySelectorAll('[data-milestone]').forEach(el => { const reached = percent >= Number(el.dataset.milestone); el.classList.toggle('reached',reached); el.setAttribute('aria-label',el.dataset.milestone+' percent milestone'+(reached?' reached':'')); });
     const list=$('entries'); list.replaceChildren(); $('empty').hidden=state.entries.length>0;
     [...state.entries].reverse().forEach(item=>{
       const li=document.createElement('li'); li.className='entry';
-      const left=document.createElement('span'); left.textContent=item.kind==='dog'?'Doggy-care earnings':'Money from me';
+      const left=document.createElement('span'); left.textContent=item.kind==='dog'?'🐾 Doggy-care earnings':'♡ Money from me';
       const sub=document.createElement('small'); sub.textContent=[new Date(item.date).toLocaleDateString('en-GB'),item.note].filter(Boolean).join(' · '); left.appendChild(sub);
       const right=document.createElement('span'); right.className='entry-right'; right.textContent=money(item.amount);
       const del=document.createElement('button'); del.className='delete'; del.textContent='Remove'; del.setAttribute('aria-label','Remove '+money(item.amount)+' contribution'); del.addEventListener('click',()=>{state.entries=state.entries.filter(x=>x.id!==item.id);persist();render();}); right.appendChild(del);
@@ -118,9 +108,9 @@
     });
   }
   $('add').addEventListener('click',()=>{
-    const amount=Number($('amount').value); if(!Number.isFinite(amount)||amount<=0){$('amount').focus();return;}
-    state.entries.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),kind:$('kind').value,amount:Math.round(amount*100)/100,note:$('note').value.trim(),date:new Date().toISOString()});
-    $('amount').value='';$('note').value='';persist();render();
+    const amount=Number($('amount').value); if(!Number.isFinite(amount)||amount<=0){$('form-message').textContent='Pop in an amount greater than £0 first.'; $('amount').focus();return;}
+    $('form-message').textContent=''; state.entries.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),kind:$('kind').value,amount:Math.round(amount*100)/100,note:$('note').value.trim(),date:new Date().toISOString()});
+    $('amount').value='';$('note').value='';persist();render(); $('form-message').textContent='A little closer to coffee. Contribution added!';
   });
   $('goal').addEventListener('change',()=>{state.goal=Math.max(0.01,Number($('goal').value)||864);persist();render();});
   $('per-dog').addEventListener('change',()=>{state.perDog=Math.max(0.01,Number($('per-dog').value)||20);persist();render();});
@@ -132,9 +122,9 @@
     window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
   });
   $('clear').addEventListener('click',()=>{if(confirm('Remove all contributions from this device?')){state.entries=[];persist();render();}});
+  $('dog-shortcut').addEventListener('click',()=>{ $('kind').value='dog'; $('amount').value=state.perDog; $('amount').focus(); });
   render();
 })();
 </script>
 </body>
 </html>
-
