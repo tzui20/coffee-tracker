@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f2e9">
+  <title>Coffee machine savings tracker</title>
+  <style>
+    :root { color-scheme: light; --ink:#25352c; --muted:#68766d; --green:#315c45; --pale:#e6eee7; --cream:#f7f2e9; --line:#e6e1d8; --white:#fffdf9; }
+    * { box-sizing:border-box }
+    body { margin:0; background:var(--cream); color:var(--ink); font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; }
+    main { width:min(100% - 28px,620px); margin:28px auto 48px; }
+    header { margin:0 0 20px; }
+    .eyebrow { color:var(--green); text-transform:uppercase; letter-spacing:.12em; font-weight:750; font-size:.75rem; }
+    h1 { font-size:clamp(1.8rem,7vw,2.5rem); line-height:1.08; margin:.35rem 0 .5rem; letter-spacing:-.04em; }
+    p { margin:.35rem 0; color:var(--muted); }
+    .card { background:var(--white); border:1px solid var(--line); border-radius:18px; padding:20px; margin:14px 0; box-shadow:0 5px 18px #25352c0a; }
+    .total { display:flex; justify-content:space-between; gap:16px; align-items:end; }
+    .total strong { font-size:2rem; line-height:1.1; letter-spacing:-.04em; }
+    .small { color:var(--muted); font-size:.88rem; }
+    .progress { height:12px; background:#e9e6df; border-radius:99px; overflow:hidden; margin:16px 0 8px; }
+    .bar { height:100%; width:0; background:var(--green); border-radius:99px; transition:width .2s; }
+    .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+    .stat { background:var(--pale); border-radius:12px; padding:12px; }
+    .stat strong { display:block; font-size:1.2rem; }
+    label { display:block; font-size:.9rem; font-weight:700; margin:12px 0 5px; }
+    input { width:100%; min-height:46px; border:1px solid #d8d7ce; border-radius:10px; padding:10px 12px; font:inherit; color:var(--ink); background:#fff; }
+    input:focus { outline:3px solid #315c4533; border-color:var(--green); }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    button { border:0; border-radius:11px; min-height:46px; padding:10px 15px; font:inherit; font-weight:700; cursor:pointer; }
+    .primary { color:white; background:var(--green); width:100%; margin-top:14px; }
+    .share { background:#e4f2e8; color:#174c2c; width:100%; margin-top:10px; }
+    .quiet { color:var(--muted); background:#efede7; font-size:.85rem; min-height:38px; }
+    .entries { margin:0; padding:0; list-style:none; }
+    .entry { display:flex; justify-content:space-between; gap:10px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); }
+    .entry:last-child { border-bottom:0; }
+    .entry small { display:block; color:var(--muted); }
+    .entry-right { text-align:right; white-space:nowrap; }
+    .delete { margin-left:8px; border:0; padding:4px 7px; min-height:auto; background:transparent; color:#8c4c42; font-size:.8rem; }
+    .empty { color:var(--muted); padding:10px 0 0; }
+    details { margin-top:14px; }
+    summary { cursor:pointer; color:var(--muted); font-size:.9rem; }
+    .note { border-left:3px solid #d5cbb7; padding-left:12px; margin-top:12px; font-size:.86rem; }
+    @media(max-width:420px) { .card { padding:16px; } .row { grid-template-columns:1fr; gap:0; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Our savings goal</div>
+    <h1>Coffee machine fund ☕</h1>
+    <p>Keep track of what we’ve put aside, including doggy-care money.</p>
+  </header>
+
+  <section class="card" aria-live="polite">
+    <div class="total"><div><div class="small">Saved so far</div><strong id="saved">£0.00</strong></div><div class="small" id="percent">0% of goal</div></div>
+    <div class="progress" role="progressbar" aria-label="Savings progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar" id="bar"></div></div>
+    <div class="total"><span class="small">Still to save</span><strong id="remaining">£864.00</strong></div>
+    <div class="stats">
+      <div class="stat"><span class="small">Your contributions</span><strong id="personal-total">£0.00</strong></div>
+      <div class="stat"><span class="small">Doggy-care earnings</span><strong id="dog-total">£0.00</strong></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:1.15rem;margin:0">Add to the fund</h2>
+    <div class="row">
+      <div><label for="kind">Contribution type</label><select id="kind" style="width:100%;height:46px;border:1px solid #d8d7ce;border-radius:10px;padding:8px 10px;background:#fff;font:inherit"><option value="personal">Money from me</option><option value="dog">Doggy-care earnings</option></select></div>
+      <div><label for="amount">Amount (£)</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 20"></div>
+    </div>
+    <label for="note">Note <span class="small">(optional)</span></label><input id="note" type="text" maxlength="80" placeholder="e.g. Saturday's dog sitting">
+    <button class="primary" id="add">Add contribution</button>
+    <div class="row" style="margin-top:10px">
+      <div><label for="goal">Goal (£)</label><input id="goal" type="number" min="1" step="0.01" value="864"></div>
+      <div><label for="per-dog">Earned per doggy care (£)</label><input id="per-dog" type="number" min="0.01" step="0.01" value="20"></div>
+    </div>
+    <p class="small" id="dog-count">That’s 0 doggy cares at £20 each.</p>
+  </section>
+
+  <section class="card">
+    <div class="total"><h2 style="font-size:1.15rem;margin:0">Contribution history</h2><button class="quiet" id="clear">Clear all</button></div>
+    <ul class="entries" id="entries"></ul>
+    <p class="empty" id="empty">No contributions yet. Add the first one above.</p>
+  </section>
+
+  <button class="share" id="share">Share an update on WhatsApp</button>
+  <p class="small" style="text-align:center;margin-top:8px">The tracker saves on this device. Use the WhatsApp button to share the latest totals.</p>
+  <details><summary>How sharing works</summary><p class="note">This file doesn’t sync between phones. Keep one copy as the main tracker, then share its WhatsApp update so everyone can see the latest totals. Opening or sending the HTML file on another phone creates a separate tracker there.</p></details>
+</main>
+<script>
+(() => {
+  const KEY = 'coffee-machine-fund-v1';
+  const $ = id => document.getElementById(id);
+  let state;
+  try { state = JSON.parse(localStorage.getItem(KEY)) || { goal:864, perDog:20, entries:[] }; }
+  catch { state = { goal:864, perDog:20, entries:[] }; }
+  if (!Array.isArray(state.entries)) state.entries = [];
+  const money = n => new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(n);
+  const persist = () => localStorage.setItem(KEY, JSON.stringify(state));
+  function render() {
+    const personal = state.entries.filter(x=>x.kind==='personal').reduce((a,x)=>a+x.amount,0);
+    const dog = state.entries.filter(x=>x.kind==='dog').reduce((a,x)=>a+x.amount,0);
+    const saved = personal + dog, goal = Math.max(0.01, Number(state.goal)||864), percent = Math.min(100, saved/goal*100);
+    $('saved').textContent=money(saved); $('remaining').textContent=money(Math.max(0,goal-saved)); $('percent').textContent=`${Math.round(percent)}% of goal`;
+    $('bar').style.width=`${percent}%`; document.querySelector('[role="progressbar"]').setAttribute('aria-valuenow',String(Math.round(percent)));
+    $('personal-total').textContent=money(personal); $('dog-total').textContent=money(dog);
+    $('goal').value=state.goal; $('per-dog').value=state.perDog;
+    const count = state.perDog > 0 ? Math.ceil(Math.max(0,goal-saved)/state.perDog) : 0;
+    $('dog-count').textContent = saved>=goal ? 'Goal reached — lovely work!' : `About ${count} more doggy cares at ${money(Number(state.perDog)||20)} each would cover what’s left.`;
+    const list=$('entries'); list.replaceChildren(); $('empty').hidden=state.entries.length>0;
+    [...state.entries].reverse().forEach(item=>{
+      const li=document.createElement('li'); li.className='entry';
+      const left=document.createElement('span'); left.textContent=item.kind==='dog'?'Doggy-care earnings':'Money from me';
+      const sub=document.createElement('small'); sub.textContent=[new Date(item.date).toLocaleDateString('en-GB'),item.note].filter(Boolean).join(' · '); left.appendChild(sub);
+      const right=document.createElement('span'); right.className='entry-right'; right.textContent=money(item.amount);
+      const del=document.createElement('button'); del.className='delete'; del.textContent='Remove'; del.setAttribute('aria-label','Remove '+money(item.amount)+' contribution'); del.addEventListener('click',()=>{state.entries=state.entries.filter(x=>x.id!==item.id);persist();render();}); right.appendChild(del);
+      li.append(left,right); list.appendChild(li);
+    });
+  }
+  $('add').addEventListener('click',()=>{
+    const amount=Number($('amount').value); if(!Number.isFinite(amount)||amount<=0){$('amount').focus();return;}
+    state.entries.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),kind:$('kind').value,amount:Math.round(amount*100)/100,note:$('note').value.trim(),date:new Date().toISOString()});
+    $('amount').value='';$('note').value='';persist();render();
+  });
+  $('goal').addEventListener('change',()=>{state.goal=Math.max(0.01,Number($('goal').value)||864);persist();render();});
+  $('per-dog').addEventListener('change',()=>{state.perDog=Math.max(0.01,Number($('per-dog').value)||20);persist();render();});
+  $('share').addEventListener('click',()=>{
+    const personal=state.entries.filter(x=>x.kind==='personal').reduce((a,x)=>a+x.amount,0);
+    const dog=state.entries.filter(x=>x.kind==='dog').reduce((a,x)=>a+x.amount,0);
+    const saved=personal+dog, goal=Number(state.goal)||864, remaining=Math.max(0,goal-saved);
+    const text=`☕ Coffee machine fund update\n\nSaved: ${money(saved)} of ${money(goal)} (${Math.min(100,Math.round(saved/goal*100))}%)\nMoney from me: ${money(personal)}\nDoggy-care earnings: ${money(dog)}\nStill to save: ${money(remaining)}${remaining>0?`\nAbout ${Math.ceil(remaining/(Number(state.perDog)||20))} more doggy cares at ${money(Number(state.perDog)||20)} each.`:''}`;
+    window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
+  });
+  $('clear').addEventListener('click',()=>{if(confirm('Remove all contributions from this device?')){state.entries=[];persist();render();}});
+  render();
+})();
+</script>
+</body>
+</html>
+
